@@ -1,12 +1,746 @@
 (function () {
   const THEME_KEY = "mood_diary_theme";
   const NIGHT_KEY = "mood_diary_night";
+  const LANG_KEY = "mood_diary_lang";
   const BOARD_KEY = "mood_diary_board_items";
+  const DRAWING_KEY = "mood_diary_board_drawing";
   const PIN_KEY = "mood_diary_pin_code";
   const ENTRIES_KEY = "mood_diary_entries_v1";
   const PLANS_KEY = "mood_diary_plans_v1";
+  const MEDIA_PERM_KEY = "mood_diary_media_permission";
+
+  const TRANSLATIONS = {
+    ru: {
+      navBoard: "Доска настроения",
+      navDiary: "Дневник",
+      themeLabel: "Тема оформления",
+      soundLabel: "Уютный звук",
+      langLabel: "Язык сайта",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 Без звука",
+      soundMusicbox: "🎶 Музыкальная шкатулка",
+      soundBubbles: "🫧 Пузырьки",
+      soundLullaby: "🧸 Колыбельная",
+      soundDew: "💧 Капли росы",
+      soundSparkles: "✨ Искорки",
+      soundChime: "🎐 Колокольчики",
+      soundHarp: "🪉 Арфа",
+      soundStarlight: "🌟 Звёздный свет",
+      soundRain: "🌧️ Тихий дождик",
+      soundAmbient: "☁️ Мягкое облако",
+      nightOff: "🌙 Ночной черновик",
+      nightOn: "🌙 Ночь: вкл",
+      boardTitle: "Доска настроения",
+      boardSubtitle: "Добавляй заметки, фото и видео из галереи, рисуй на холсте и отправляй готовый момент в дневник.",
+      notePlaceholder: "Напиши мысль или цитату...",
+      addNoteBtn: "✍️ + Заметка",
+      addNoteShort: "+ Заметка",
+      pickMedia: "Выбрать фото или видео",
+      addMediaBtn: "✨ Добавить на холст",
+      addShort: "✨ Добавить",
+      drawOff: "✏️ Рисовать",
+      drawOn: "✏️ Рисую: вкл",
+      colorTitle: "Цвет кисти",
+      colorLabel: "Цвет:",
+      sizeLabel: "Толщина кисти",
+      sizeThin: "Тонкая",
+      sizeMedium: "Средняя",
+      sizeThick: "Толстая",
+      clearDrawingBtn: "🧼 Стереть рисунок",
+      sendToDiaryBtn: "💌 Отправить в дневник",
+      clearBoardBtn: "Очистить холст",
+      pinLoginTitle: "Вход в личный дневник",
+      pinLoginSubtitle: "Введи ПИН-код, чтобы открыть свои записи.",
+      pinCreateTitle: "Придумай ПИН-код для дневника",
+      pinCreateSubtitle: "Он будет защищать твои записи при каждом входе.",
+      pinPlaceholder: "Введи ПИН-код (минимум 4 символа)",
+      pinConfirmPlaceholder: "Повтори ПИН-код",
+      pinOpenBtn: "Открыть дневник",
+      pinCreateBtn: "Создать ПИН и войти",
+      pinShortErr: "ПИН-код должен быть не короче 4 символов.",
+      pinMismatchErr: "ПИН-коды не совпадают.",
+      pinWrongErr: "Неверный ПИН-код. Попробуй ещё раз.",
+      diaryTitle: "Мой дневник",
+      diarySubtitle: "Личные записи, моменты с доски и твои планы.",
+      plansBtn: "📝 Планы",
+      changePinBtn: "🔑 Сменить ПИН",
+      logoutBtn: "🔒 Выйти",
+      plansHeading: "Мои планы",
+      planPlaceholder: "Добавить новый план...",
+      addPlanBtn: "+ Добавить",
+      noPlans: "Пока планов нет — добавь первый выше.",
+      changePinHeading: "Смена ПИН-кода",
+      oldPinPlaceholder: "Текущий ПИН-код",
+      newPinPlaceholder: "Новый ПИН-код (минимум 4 символа)",
+      saveNewPinBtn: "Сохранить новый ПИН",
+      oldPinWrong: "Текущий ПИН-код введён неверно.",
+      newPinShort: "Новый ПИН-код должен быть не короче 4 символов.",
+      pinUpdated: "ПИН-код успешно обновлён!",
+      newEntryHeading: "Новая запись",
+      entryTitlePlaceholder: "Заголовок записи...",
+      entryBodyPlaceholder: "О чём ты думаешь сегодня?...",
+      saveEntryBtn: "Сохранить запись",
+      noEntries: "В дневнике пока пусто. Напиши первую запись или отправь момент с доски настроения.",
+      openMomentBtn: "🖼️ Открыть момент",
+      deleteBtn: "Удалить",
+      momentTitle: "Момент с доски настроения",
+      editBtn: "✏️ Исправить",
+      cancelBtn: "Отмена",
+      momentDescPlaceholder: "Описание момента...",
+      saveChangesBtn: "💾 Сохранить изменения",
+      permBadge: "📱 Доступ к галерее",
+      permTitle: "Разрешить доступ к фото и видео?",
+      permDesc: "Сайт откроет галерею или файлы твоего устройства, чтобы ты могла добавить выбранное фото или короткое видео на доску настроения.",
+      permDeny: "Не разрешать",
+      permAllow: "Разрешить",
+      notesPrefix: "Мысли и цитаты: ",
+      photosCount: "Фото из галереи на холсте: ",
+      videosCount: "Видео из галереи на холсте: ",
+      hasSketch: "Есть рисунок с холста."
+    },
+    en: {
+      navBoard: "Mood Board",
+      navDiary: "Diary",
+      themeLabel: "Theme",
+      soundLabel: "Cozy sound",
+      langLabel: "Site language",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 Sound off",
+      soundMusicbox: "🎶 Music box",
+      soundBubbles: "🫧 Bubbles",
+      soundLullaby: "🧸 Lullaby",
+      soundDew: "💧 Morning dew",
+      soundSparkles: "✨ Sparkles",
+      soundChime: "🎐 Wind chime",
+      soundHarp: "🪉 Harp",
+      soundStarlight: "🌟 Starlight",
+      soundRain: "🌧️ Soft rain",
+      soundAmbient: "☁️ Soft cloud",
+      nightOff: "🌙 Night draft",
+      nightOn: "🌙 Night: on",
+      boardTitle: "Mood Board",
+      boardSubtitle: "Add notes, photos, and videos from your gallery, draw on the canvas, and send your moment to the diary.",
+      notePlaceholder: "Write a thought or quote...",
+      addNoteBtn: "✍️ + Note",
+      addNoteShort: "+ Note",
+      pickMedia: "Choose photo or video",
+      addMediaBtn: "✨ Add to canvas",
+      addShort: "✨ Add",
+      drawOff: "✏️ Draw",
+      drawOn: "✏️ Drawing: on",
+      colorTitle: "Brush color",
+      colorLabel: "Color:",
+      sizeLabel: "Brush size",
+      sizeThin: "Thin",
+      sizeMedium: "Medium",
+      sizeThick: "Thick",
+      clearDrawingBtn: "🧼 Clear drawing",
+      sendToDiaryBtn: "💌 Send to diary",
+      clearBoardBtn: "Clear canvas",
+      pinLoginTitle: "Diary Login",
+      pinLoginSubtitle: "Enter your PIN to open your entries.",
+      pinCreateTitle: "Create a PIN for your diary",
+      pinCreateSubtitle: "It will protect your entries every time you sign in.",
+      pinPlaceholder: "Enter PIN (at least 4 characters)",
+      pinConfirmPlaceholder: "Confirm PIN",
+      pinOpenBtn: "Open diary",
+      pinCreateBtn: "Create PIN & enter",
+      pinShortErr: "PIN must be at least 4 characters long.",
+      pinMismatchErr: "PINs do not match.",
+      pinWrongErr: "Incorrect PIN. Please try again.",
+      diaryTitle: "My Diary",
+      diarySubtitle: "Personal notes, board moments, and your plans.",
+      plansBtn: "📝 Plans",
+      changePinBtn: "🔑 Change PIN",
+      logoutBtn: "🔒 Lock",
+      plansHeading: "My Plans",
+      planPlaceholder: "Add a new plan...",
+      addPlanBtn: "+ Add",
+      noPlans: "No plans yet — add your first one above.",
+      changePinHeading: "Change PIN",
+      oldPinPlaceholder: "Current PIN",
+      newPinPlaceholder: "New PIN (at least 4 characters)",
+      saveNewPinBtn: "Save new PIN",
+      oldPinWrong: "Current PIN is incorrect.",
+      newPinShort: "New PIN must be at least 4 characters long.",
+      pinUpdated: "PIN updated successfully!",
+      newEntryHeading: "New Entry",
+      entryTitlePlaceholder: "Entry title...",
+      entryBodyPlaceholder: "What are you thinking about today?...",
+      saveEntryBtn: "Save entry",
+      noEntries: "Your diary is empty. Write your first entry or send a moment from the mood board.",
+      openMomentBtn: "🖼️ Open moment",
+      deleteBtn: "Delete",
+      momentTitle: "Mood Board Moment",
+      editBtn: "✏️ Edit",
+      cancelBtn: "Cancel",
+      momentDescPlaceholder: "Moment description...",
+      saveChangesBtn: "💾 Save changes",
+      permBadge: "📱 Gallery Access",
+      permTitle: "Allow access to photos and videos?",
+      permDesc: "The site will open your device gallery or files so you can add a selected photo or short video to the mood board.",
+      permDeny: "Don't allow",
+      permAllow: "Allow",
+      notesPrefix: "Thoughts & quotes: ",
+      photosCount: "Gallery photos on canvas: ",
+      videosCount: "Gallery videos on canvas: ",
+      hasSketch: "Includes a canvas drawing."
+    },
+    uz: {
+      navBoard: "Kayfiyat taxtasi",
+      navDiary: "Kundalik",
+      themeLabel: "Mavzu",
+      soundLabel: "Yoqimli ovoz",
+      langLabel: "Sayt tili",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 Ovoz o'chiq",
+      soundMusicbox: "🎶 Musiqali quticha",
+      soundBubbles: "🫧 Pufakchalar",
+      soundLullaby: "🧸 Alla",
+      soundDew: "💧 Shudring tomchilari",
+      soundSparkles: "✨ Uchqunlar",
+      soundChime: "🎐 Qo'ng'iroqchalar",
+      soundHarp: "🪉 Arfa",
+      soundStarlight: "🌟 Yulduz nuri",
+      soundRain: "🌧️ Mayin yomg'ir",
+      soundAmbient: "☁️ Yumshoq bulut",
+      nightOff: "🌙 Tungi qoralama",
+      nightOn: "🌙 Tun: yoqiq",
+      boardTitle: "Kayfiyat taxtasi",
+      boardSubtitle: "Galereyadan rasm, video va eslatmalar qo'shing, chizing va lahzani kundalikka yuboring.",
+      notePlaceholder: "Fikr yoki iqtibos yozing...",
+      addNoteBtn: "✍️ + Eslatma",
+      addNoteShort: "+ Eslatma",
+      pickMedia: "Rasm yoki video tanlash",
+      addMediaBtn: "✨ Taxtaga qo'shish",
+      addShort: "✨ Qo'shish",
+      drawOff: "✏️ Chizish",
+      drawOn: "✏️ Chizish: yoqiq",
+      colorTitle: "Mo'yqalam rangi",
+      colorLabel: "Rang:",
+      sizeLabel: "Chiziq qalinligi",
+      sizeThin: "Ingichka",
+      sizeMedium: "O'rtacha",
+      sizeThick: "Qalin",
+      clearDrawingBtn: "🧼 Chizmani o'chirish",
+      sendToDiaryBtn: "💌 Kundalikka yuborish",
+      clearBoardBtn: "Taxtani tozalash",
+      pinLoginTitle: "Kundalikka kirish",
+      pinLoginSubtitle: "Yozuvlarni ochish uchun PIN-kodni kiriting.",
+      pinCreateTitle: "Kundalik uchun PIN-kod yarating",
+      pinCreateSubtitle: "U har kirishda yozuvlaringizni himoya qiladi.",
+      pinPlaceholder: "PIN-kodni kiriting (kamida 4 belgi)",
+      pinConfirmPlaceholder: "PIN-kodni takrorlang",
+      pinOpenBtn: "Kundalikni ochish",
+      pinCreateBtn: "PIN yaratish va kirish",
+      pinShortErr: "PIN-kod kamida 4 belgidan iborat bo'lishi kerak.",
+      pinMismatchErr: "PIN-kodlar mos kelmadi.",
+      pinWrongErr: "PIN-kod noto'g'ri. Qayta urinib ko'ring.",
+      diaryTitle: "Mening kundaligim",
+      diarySubtitle: "Shaxsiy yozuvlar, taxta lahzalari va rejalaringiz.",
+      plansBtn: "📝 Rejalar",
+      changePinBtn: "🔑 PINni o'zgartirish",
+      logoutBtn: "🔒 Chiqish",
+      plansHeading: "Mening rejalarim",
+      planPlaceholder: "Yangi reja qo'shish...",
+      addPlanBtn: "+ Qo'shish",
+      noPlans: "Hozircha rejalar yo'q — birinchisini yuqorida qo'shing.",
+      changePinHeading: "PIN-kodni o'zgartirish",
+      oldPinPlaceholder: "Joriy PIN-kod",
+      newPinPlaceholder: "Yangi PIN-kod (kamida 4 belgi)",
+      saveNewPinBtn: "Yangi PINni saqlash",
+      oldPinWrong: "Joriy PIN-kod noto'g'ri kiritildi.",
+      newPinShort: "Yangi PIN-kod kamida 4 belgidan iborat bo'lishi kerak.",
+      pinUpdated: "PIN-kod muvaffaqiyatli yangilandi!",
+      newEntryHeading: "Yangi yozuv",
+      entryTitlePlaceholder: "Yozuv sarlavhasi...",
+      entryBodyPlaceholder: "Bugun nimalar haqida o'ylayapsiz?...",
+      saveEntryBtn: "Yozuvni saqlash",
+      noEntries: "Kundalik hozircha bo'sh. Birinchi yozuvni yozing yoki taxtadan lahza yuboring.",
+      openMomentBtn: "🖼️ Lahzani ochish",
+      deleteBtn: "O'chirish",
+      momentTitle: "Kayfiyat taxtasidagi lahza",
+      editBtn: "✏️ Tahrirlash",
+      cancelBtn: "Bekor qilish",
+      momentDescPlaceholder: "Lahza tavsifi...",
+      saveChangesBtn: "💾 O'zgarishlarni saqlash",
+      permBadge: "📱 Galereyaga ruxsat",
+      permTitle: "Rasm va videolarga ruxsat berasizmi?",
+      permDesc: "Sayt qurilmadagi galereya yoki fayllarni ochadi, toki tanlangan rasm yoki qisqa videoni taxtaga qo'sha olasiz.",
+      permDeny: "Ruxsat bermaslik",
+      permAllow: "Ruxsat berish",
+      notesPrefix: "Fikrlar va iqtiboslar: ",
+      photosCount: "Taxtadagi galereya rasmlari: ",
+      videosCount: "Taxtadagi galereya videolari: ",
+      hasSketch: "Taxta chizmasi mavjud."
+    },
+    zh: {
+      navBoard: "心情板",
+      navDiary: "日记",
+      themeLabel: "主题",
+      soundLabel: "白噪音",
+      langLabel: "网站语言",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 静音",
+      soundMusicbox: "🎶 八音盒",
+      soundBubbles: "🫧 泡泡音",
+      soundLullaby: "🧸 摇篮曲",
+      soundDew: "💧 晨露滴答",
+      soundSparkles: "✨ 星光闪烁",
+      soundChime: "🎐 风铃声",
+      soundHarp: "🪉 竖琴",
+      soundStarlight: "🌟 星夜微光",
+      soundRain: "🌧️ 小雨声",
+      soundAmbient: "☁️ 柔云氛围",
+      nightOff: "🌙 夜间草稿",
+      nightOn: "🌙 夜间：开启",
+      boardTitle: "心情板",
+      boardSubtitle: "添加便签、相册图片和视频，在画布上涂鸦，并将瞬间发送到日记。",
+      notePlaceholder: "写下一句话或灵感...",
+      addNoteBtn: "✍️ + 便签",
+      addNoteShort: "+ 便签",
+      pickMedia: "选择图片或视频",
+      addMediaBtn: "✨ 添加到画布",
+      addShort: "✨ 添加",
+      drawOff: "✏️ 绘画",
+      drawOn: "✏️ 绘画：开启",
+      colorTitle: "画笔颜色",
+      colorLabel: "颜色：",
+      sizeLabel: "笔触粗细",
+      sizeThin: "细",
+      sizeMedium: "中",
+      sizeThick: "粗",
+      clearDrawingBtn: "🧼 清除涂鸦",
+      sendToDiaryBtn: "💌 发送到日记",
+      clearBoardBtn: "清空画布",
+      pinLoginTitle: "登录私人日记",
+      pinLoginSubtitle: "输入 PIN 码以查看你的日记。",
+      pinCreateTitle: "为你的日记设置 PIN 码",
+      pinCreateSubtitle: "每次进入时它将保护你的内容。",
+      pinPlaceholder: "输入 PIN 码（至少 4 位）",
+      pinConfirmPlaceholder: "再次输入 PIN 码",
+      pinOpenBtn: "打开日记",
+      pinCreateBtn: "创建 PIN 并进入",
+      pinShortErr: "PIN 码至少需要 4 个字符。",
+      pinMismatchErr: "两次输入的 PIN 码不一致。",
+      pinWrongErr: "PIN 码错误，请重试。",
+      diaryTitle: "我的日记",
+      diarySubtitle: "私人记录、心情板瞬间和你的计划。",
+      plansBtn: "📝 计划",
+      changePinBtn: "🔑 修改 PIN",
+      logoutBtn: "🔒 锁定",
+      plansHeading: "我的计划",
+      planPlaceholder: "添加新计划...",
+      addPlanBtn: "+ 添加",
+      noPlans: "还没有计划——在上方添加第一条吧。",
+      changePinHeading: "修改 PIN 码",
+      oldPinPlaceholder: "当前 PIN 码",
+      newPinPlaceholder: "新 PIN 码（至少 4 位）",
+      saveNewPinBtn: "保存新 PIN",
+      oldPinWrong: "当前 PIN 码不正确。",
+      newPinShort: "新 PIN 码至少需要 4 个字符。",
+      pinUpdated: "PIN 码已成功更新！",
+      newEntryHeading: "新日记",
+      entryTitlePlaceholder: "日记标题...",
+      entryBodyPlaceholder: "今天在想什么？...",
+      saveEntryBtn: "保存日记",
+      noEntries: "日记里还没有内容。写下第一篇日记，或从心情板发送一个瞬间。",
+      openMomentBtn: "🖼️ 查看瞬间",
+      deleteBtn: "删除",
+      momentTitle: "心情板瞬间",
+      editBtn: "✏️ 编辑",
+      cancelBtn: "取消",
+      momentDescPlaceholder: "瞬间描述...",
+      saveChangesBtn: "💾 保存更改",
+      permBadge: "📱 相册访问",
+      permTitle: "允许访问照片和视频吗？",
+      permDesc: "网站将打开你设备的相册或文件，方便你将照片或短视频添加到心情板。",
+      permDeny: "不允许",
+      permAllow: "允许",
+      notesPrefix: "想法与摘录：",
+      photosCount: "画布上的相册照片：",
+      videosCount: "画布上的相册视频：",
+      hasSketch: "包含画布涂鸦。"
+    },
+    ko: {
+      navBoard: "무드보드",
+      navDiary: "일기",
+      themeLabel: "테마",
+      soundLabel: "잔잔한 소리",
+      langLabel: "사이트 언어",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 소리 끄기",
+      soundMusicbox: "🎶 오르골",
+      soundBubbles: "🫧 거품 소리",
+      soundLullaby: "🧸 자장가",
+      soundDew: "💧 이슬방울",
+      soundSparkles: "✨ 반짝임",
+      soundChime: "🎐 풍경 소리",
+      soundHarp: "🪉 하프",
+      soundStarlight: "🌟 별빛",
+      soundRain: "🌧️ 잔잔한 빗소리",
+      soundAmbient: "☁️ 부드러운 구름",
+      nightOff: "🌙 야간 초안",
+      nightOn: "🌙 야간: 켜짐",
+      boardTitle: "무드보드",
+      boardSubtitle: "갤러리의 사진·동영상과 메모를 추가하고, 캔버스에 그림을 그린 뒤 일기로 보내세요.",
+      notePlaceholder: "생각이나 문장을 적어보세요...",
+      addNoteBtn: "✍️ + 메모",
+      addNoteShort: "+ 메모",
+      pickMedia: "사진 또는 동영상 선택",
+      addMediaBtn: "✨ 캔버스에 추가",
+      addShort: "✨ 추가",
+      drawOff: "✏️ 그리기",
+      drawOn: "✏️ 그리기: 켜짐",
+      colorTitle: "브러시 색상",
+      colorLabel: "색상:",
+      sizeLabel: "브러시 굵기",
+      sizeThin: "얇게",
+      sizeMedium: "보통",
+      sizeThick: "굵게",
+      clearDrawingBtn: "🧼 그림 지우기",
+      sendToDiaryBtn: "💌 일기로 보내기",
+      clearBoardBtn: "캔버스 지우기",
+      pinLoginTitle: "일기장 잠금 해제",
+      pinLoginSubtitle: "기록을 열려면 PIN 번호를 입력하세요.",
+      pinCreateTitle: "일기장 PIN 번호 만들기",
+      pinCreateSubtitle: "로그인할 때마다 기록을 안전하게 보호합니다.",
+      pinPlaceholder: "PIN 입력 (4자 이상)",
+      pinConfirmPlaceholder: "PIN 다시 입력",
+      pinOpenBtn: "일기 열기",
+      pinCreateBtn: "PIN 만들고 시작",
+      pinShortErr: "PIN은 4자 이상이어야 합니다.",
+      pinMismatchErr: "PIN 번호가 일치하지 않습니다.",
+      pinWrongErr: "잘못된 PIN 번호입니다. 다시 시도하세요.",
+      diaryTitle: "내 일기",
+      diarySubtitle: "개인 기록, 보드 순간, 그리고 내 계획.",
+      plansBtn: "📝 계획",
+      changePinBtn: "🔑 PIN 변경",
+      logoutBtn: "🔒 잠그기",
+      plansHeading: "내 계획",
+      planPlaceholder: "새 계획 추가...",
+      addPlanBtn: "+ 추가",
+      noPlans: "아직 계획이 없어요 — 위에서 첫 계획을 추가해보세요.",
+      changePinHeading: "PIN 번호 변경",
+      oldPinPlaceholder: "현재 PIN 번호",
+      newPinPlaceholder: "새 PIN 번호 (4자 이상)",
+      saveNewPinBtn: "새 PIN 저장",
+      oldPinWrong: "현재 PIN 번호가 올바르지 않습니다.",
+      newPinShort: "새 PIN은 4자 이상이어야 합니다.",
+      pinUpdated: "PIN 번호가 변경되었습니다!",
+      newEntryHeading: "새 일기 쓰기",
+      entryTitlePlaceholder: "제목...",
+      entryBodyPlaceholder: "오늘 어떤 생각이 드나요?...",
+      saveEntryBtn: "일기 저장",
+      noEntries: "아직 일기가 없습니다. 첫 일기를 쓰거나 무드보드에서 순간을 보내보세요.",
+      openMomentBtn: "🖼️ 순간 보기",
+      deleteBtn: "삭제",
+      momentTitle: "무드보드 순간",
+      editBtn: "✏️ 수정",
+      cancelBtn: "취소",
+      momentDescPlaceholder: "순간 설명...",
+      saveChangesBtn: "💾 변경사항 저장",
+      permBadge: "📱 갤러리 접근",
+      permTitle: "사진 및 동영상 접근을 허용할까요?",
+      permDesc: "선택한 사진이나 짧은 동영상을 무드보드에 추가할 수 있도록 기기 갤러리 또는 파일을 엽니다.",
+      permDeny: "허용 안 함",
+      permAllow: "허용",
+      notesPrefix: "생각과 문장: ",
+      photosCount: "캔버스 갤러리 사진: ",
+      videosCount: "캔버스 갤러리 동영상: ",
+      hasSketch: "캔버스 그림이 포함되어 있습니다."
+    },
+    de: {
+      navBoard: "Moodboard",
+      navDiary: "Tagebuch",
+      themeLabel: "Design",
+      soundLabel: "Sanfter Klang",
+      langLabel: "Seitensprache",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 Kein Ton",
+      soundMusicbox: "🎶 Spieluhr",
+      soundBubbles: "🫧 Bläschen",
+      soundLullaby: "🧸 Schlaflied",
+      soundDew: "💧 Tautropfen",
+      soundSparkles: "✨ Funken",
+      soundChime: "🎐 Windspiel",
+      soundHarp: "🪉 Harfe",
+      soundStarlight: "🌟 Sternenlicht",
+      soundRain: "🌧️ Leiser Regen",
+      soundAmbient: "☁️ Weiche Wolke",
+      nightOff: "🌙 Nacht-Entwurf",
+      nightOn: "🌙 Nacht: an",
+      boardTitle: "Moodboard",
+      boardSubtitle: "Füge Notizen, Fotos und Videos aus der Galerie hinzu, male auf der Leinwand und sende den Moment ins Tagebuch.",
+      notePlaceholder: "Schreibe einen Gedanken oder ein Zitat...",
+      addNoteBtn: "✍️ + Notiz",
+      addNoteShort: "+ Notiz",
+      pickMedia: "Foto oder Video wählen",
+      addMediaBtn: "✨ Zur Leinwand",
+      addShort: "✨ Hinzufügen",
+      drawOff: "✏️ Malen",
+      drawOn: "✏️ Malen: an",
+      colorTitle: "Pinsel-Farbe",
+      colorLabel: "Farbe:",
+      sizeLabel: "Pinselstärke",
+      sizeThin: "Dünn",
+      sizeMedium: "Mittel",
+      sizeThick: "Dick",
+      clearDrawingBtn: "🧼 Zeichnung löschen",
+      sendToDiaryBtn: "💌 Ins Tagebuch senden",
+      clearBoardBtn: "Leinwand leeren",
+      pinLoginTitle: "Tagebuch-Login",
+      pinLoginSubtitle: "Gib deine PIN ein, um deine Einträge zu öffnen.",
+      pinCreateTitle: "Erstelle eine PIN für dein Tagebuch",
+      pinCreateSubtitle: "Sie schützt deine Einträge bei jedem Öffnen.",
+      pinPlaceholder: "PIN eingeben (mind. 4 Zeichen)",
+      pinConfirmPlaceholder: "PIN wiederholen",
+      pinOpenBtn: "Tagebuch öffnen",
+      pinCreateBtn: "PIN erstellen & öffnen",
+      pinShortErr: "Die PIN muss mindestens 4 Zeichen lang sein.",
+      pinMismatchErr: "Die PINs stimmen nicht überein.",
+      pinWrongErr: "Falsche PIN. Bitte versuche es erneut.",
+      diaryTitle: "Mein Tagebuch",
+      diarySubtitle: "Persönliche Einträge, Board-Momente und deine Pläne.",
+      plansBtn: "📝 Pläne",
+      changePinBtn: "🔑 PIN ändern",
+      logoutBtn: "🔒 Sperren",
+      plansHeading: "Meine Pläne",
+      planPlaceholder: "Neuen Plan hinzufügen...",
+      addPlanBtn: "+ Hinzufügen",
+      noPlans: "Noch keine Pläne — füge oben den ersten hinzu.",
+      changePinHeading: "PIN ändern",
+      oldPinPlaceholder: "Aktuelle PIN",
+      newPinPlaceholder: "Neue PIN (mind. 4 Zeichen)",
+      saveNewPinBtn: "Neue PIN speichern",
+      oldPinWrong: "Die aktuelle PIN ist falsch.",
+      newPinShort: "Die neue PIN muss mindestens 4 Zeichen lang sein.",
+      pinUpdated: "PIN erfolgreich aktualisiert!",
+      newEntryHeading: "Neuer Eintrag",
+      entryTitlePlaceholder: "Titel des Eintrags...",
+      entryBodyPlaceholder: "Worüber denkst du heute nach?...",
+      saveEntryBtn: "Eintrag speichern",
+      noEntries: "Dein Tagebuch ist noch leer. Schreibe den ersten Eintrag oder sende einen Moment vom Moodboard.",
+      openMomentBtn: "🖼️ Moment öffnen",
+      deleteBtn: "Löschen",
+      momentTitle: "Moodboard-Moment",
+      editBtn: "✏️ Bearbeiten",
+      cancelBtn: "Abbrechen",
+      momentDescPlaceholder: "Beschreibung des Moments...",
+      saveChangesBtn: "💾 Änderungen speichern",
+      permBadge: "📱 Galeriezugriff",
+      permTitle: "Zugriff auf Fotos und Videos erlauben?",
+      permDesc: "Die Seite öffnet die Galerie oder Dateien deines Geräts, damit du ein Foto oder kurzes Video hinzufügen kannst.",
+      permDeny: "Nicht erlauben",
+      permAllow: "Erlauben",
+      notesPrefix: "Gedanken & Zitate: ",
+      photosCount: "Galeriefotos auf der Leinwand: ",
+      videosCount: "Galerievideos auf der Leinwand: ",
+      hasSketch: "Enthält eine Zeichnung."
+    },
+    es: {
+      navBoard: "Tablero de ánimo",
+      navDiary: "Diario",
+      themeLabel: "Tema",
+      soundLabel: "Sonido suave",
+      langLabel: "Idioma del sitio",
+      themeCoquette: "🎀 Coquette Pink",
+      themeLavender: "🪻 Lavender Dream",
+      themeMatcha: "🍵 Matcha Milk",
+      themePeach: "🍑 Peach Sorbet",
+      themeSky: "☁️ Baby Blue Sky",
+      soundOff: "🔇 Sin sonido",
+      soundMusicbox: "🎶 Caja de música",
+      soundBubbles: "🫧 Burbujas",
+      soundLullaby: "🧸 Nana",
+      soundDew: "💧 Gotas de rocío",
+      soundSparkles: "✨ Chispas",
+      soundChime: "🎐 Campanillas",
+      soundHarp: "🪉 Arpa",
+      soundStarlight: "🌟 Luz de estrellas",
+      soundRain: "🌧️ Lluvia suave",
+      soundAmbient: "☁️ Nube suave",
+      nightOff: "🌙 Borrador nocturno",
+      nightOn: "🌙 Noche: activa",
+      boardTitle: "Tablero de ánimo",
+      boardSubtitle: "Añade notas, fotos y videos de tu galería, dibuja en el lienzo y envía el momento a tu diario.",
+      notePlaceholder: "Escribe un pensamiento o cita...",
+      addNoteBtn: "✍️ + Nota",
+      addNoteShort: "+ Nota",
+      pickMedia: "Elegir foto o video",
+      addMediaBtn: "✨ Añadir al lienzo",
+      addShort: "✨ Añadir",
+      drawOff: "✏️ Dibujar",
+      drawOn: "✏️ Dibujando: on",
+      colorTitle: "Color del pincel",
+      colorLabel: "Color:",
+      sizeLabel: "Grosor del pincel",
+      sizeThin: "Fino",
+      sizeMedium: "Medio",
+      sizeThick: "Grueso",
+      clearDrawingBtn: "🧼 Borrar dibujo",
+      sendToDiaryBtn: "💌 Enviar al diario",
+      clearBoardBtn: "Limpiar lienzo",
+      pinLoginTitle: "Entrar al diario",
+      pinLoginSubtitle: "Ingresa tu PIN para abrir tus notas.",
+      pinCreateTitle: "Crea un PIN para tu diario",
+      pinCreateSubtitle: "Protegerá tus entradas cada vez que entres.",
+      pinPlaceholder: "Ingresa el PIN (mínimo 4 caracteres)",
+      pinConfirmPlaceholder: "Repite el PIN",
+      pinOpenBtn: "Abrir diario",
+      pinCreateBtn: "Crear PIN y entrar",
+      pinShortErr: "El PIN debe tener al menos 4 caracteres.",
+      pinMismatchErr: "Los PIN no coinciden.",
+      pinWrongErr: "PIN incorrecto. Inténtalo de nuevo.",
+      diaryTitle: "Mi diario",
+      diarySubtitle: "Notas personales, momentos del tablero y tus planes.",
+      plansBtn: "📝 Planes",
+      changePinBtn: "🔑 Cambiar PIN",
+      logoutBtn: "🔒 Salir",
+      plansHeading: "Mis planes",
+      planPlaceholder: "Añadir un plan nuevo...",
+      addPlanBtn: "+ Añadir",
+      noPlans: "Aún no hay planes — añade el primero arriba.",
+      changePinHeading: "Cambiar PIN",
+      oldPinPlaceholder: "PIN actual",
+      newPinPlaceholder: "Nuevo PIN (mínimo 4 caracteres)",
+      saveNewPinBtn: "Guardar nuevo PIN",
+      oldPinWrong: "El PIN actual es incorrecto.",
+      newPinShort: "El nuevo PIN debe tener al menos 4 caracteres.",
+      pinUpdated: "¡PIN actualizado con éxito!",
+      newEntryHeading: "Nueva entrada",
+      entryTitlePlaceholder: "Título de la entrada...",
+      entryBodyPlaceholder: "¿En qué piensas hoy?...",
+      saveEntryBtn: "Guardar entrada",
+      noEntries: "Tu diario está vacío. Escribe tu primera entrada o envía un momento del tablero.",
+      openMomentBtn: "🖼️ Ver momento",
+      deleteBtn: "Eliminar",
+      momentTitle: "Momento del tablero",
+      editBtn: "✏️ Editar",
+      cancelBtn: "Cancelar",
+      momentDescPlaceholder: "Descripción del momento...",
+      saveChangesBtn: "💾 Guardar cambios",
+      permBadge: "📱 Acceso a galería",
+      permTitle: "¿Permitir acceso a fotos y videos?",
+      permDesc: "El sitio abrirá la galería o archivos de tu dispositivo para añadir una foto o video corto al tablero.",
+      permDeny: "No permitir",
+      permAllow: "Permitir",
+      notesPrefix: "Pensamientos y citas: ",
+      photosCount: "Fotos de galería en el lienzo: ",
+      videosCount: "Videos de galería en el lienzo: ",
+      hasSketch: "Incluye un dibujo del lienzo."
+    }
+  };
+
+  let currentLang = localStorage.getItem(LANG_KEY) || "ru";
+  if (!TRANSLATIONS[currentLang]) currentLang = "ru";
+
+  function t(key) {
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ru;
+    return dict[key] !== undefined ? dict[key] : TRANSLATIONS.ru[key] || key;
+  }
 
   let diaryUnlocked = false;
+  let pendingFileInput = null;
+  let drawingEnabled = false;
+
+  function applyLanguage(lang) {
+    if (!TRANSLATIONS[lang]) return;
+    currentLang = lang;
+    localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.setAttribute("lang", lang);
+
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n");
+      el.textContent = t(key);
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n-placeholder");
+      el.setAttribute("placeholder", t(key));
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n-aria");
+      el.setAttribute("aria-label", t(key));
+    });
+
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n-title");
+      el.setAttribute("title", t(key));
+    });
+
+    if (nightBtn) {
+      const isNight = document.body.classList.contains("night-mode");
+      nightBtn.textContent = isNight ? t("nightOn") : t("nightOff");
+    }
+
+    if (toggleDrawBtn) {
+      toggleDrawBtn.textContent = drawingEnabled ? t("drawOn") : t("drawOff");
+    }
+
+    const boardFileInput = document.getElementById("mediaFileInput");
+    const boardFileName = document.getElementById("mediaFileName");
+    if (boardFileName && (!boardFileInput || !boardFileInput.files || !boardFileInput.files[0])) {
+      boardFileName.textContent = t("pickMedia");
+    }
+
+    const modalFileInput = document.getElementById("modalMediaFileInput");
+    const modalFileName = document.getElementById("modalMediaFileName");
+    if (modalFileName && (!modalFileInput || !modalFileInput.files || !modalFileInput.files[0])) {
+      modalFileName.textContent = t("pickMedia");
+    }
+
+    const savedPin = localStorage.getItem(PIN_KEY);
+    if (pinGateTitle && pinGateSubtitle && pinSubmitBtn) {
+      if (!savedPin) {
+        pinGateTitle.textContent = t("pinCreateTitle");
+        pinGateSubtitle.textContent = t("pinCreateSubtitle");
+        pinSubmitBtn.textContent = t("pinCreateBtn");
+      } else {
+        pinGateTitle.textContent = t("pinLoginTitle");
+        pinGateSubtitle.textContent = t("pinLoginSubtitle");
+        pinSubmitBtn.textContent = t("pinOpenBtn");
+      }
+    }
+
+    renderPlans();
+    renderEntries();
+  }
+
+  document.querySelectorAll(".lang-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyLanguage(btn.getAttribute("data-lang"));
+    });
+  });
 
   // 1. Темы оформления
   const themeSelect = document.getElementById("themeSelect");
@@ -26,7 +760,7 @@
     document.body.classList.toggle("night-mode", enabled);
     localStorage.setItem(NIGHT_KEY, enabled ? "1" : "0");
     if (nightBtn) {
-      nightBtn.textContent = enabled ? "🌙 Ночь: вкл" : "🌙 Ночной черновик";
+      nightBtn.textContent = enabled ? t("nightOn") : t("nightOff");
     }
   }
   setNightMode(localStorage.getItem(NIGHT_KEY) === "1");
@@ -97,11 +831,13 @@
     if (mode === "musicbox") {
       const seq = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25];
       let i = 0;
-      const step = () => { playNote(ctx, seq[i++ % seq.length], 0.75, 0.22, "sine", 0); };
+      const step = function () {
+        playNote(ctx, seq[i++ % seq.length], 0.75, 0.22, "sine", 0);
+      };
       step();
       soundTimers.push(setInterval(step, 460));
     } else if (mode === "bubbles") {
-      const step = () => {
+      const step = function () {
         const base = 360 + Math.random() * 380;
         playNote(ctx, base, 0.16, 0.24, "sine", 0);
         playNote(ctx, base * 1.4, 0.16, 0.2, "sine", 0.08);
@@ -111,33 +847,47 @@
     } else if (mode === "lullaby") {
       const seq = [392.0, 440.0, 493.88, 587.33, 493.88, 440.0];
       let i = 0;
-      const step = () => { playNote(ctx, seq[i++ % seq.length], 1.2, 0.2, "sine", 0); };
+      const step = function () {
+        playNote(ctx, seq[i++ % seq.length], 1.2, 0.2, "sine", 0);
+      };
       step();
       soundTimers.push(setInterval(step, 780));
     } else if (mode === "dew") {
       const notes = [783.99, 880.0, 1046.5, 1174.66];
-      const step = () => { playNote(ctx, notes[Math.floor(Math.random() * notes.length)], 0.5, 0.18, "sine", 0); };
+      const step = function () {
+        playNote(ctx, notes[Math.floor(Math.random() * notes.length)], 0.5, 0.18, "sine", 0);
+      };
       step();
       soundTimers.push(setInterval(step, 650));
     } else if (mode === "sparkles") {
       const notes = [1046.5, 1318.51, 1567.98, 2093.0];
-      const step = () => { playNote(ctx, notes[Math.floor(Math.random() * notes.length)], 0.25, 0.15, "triangle", 0); };
+      const step = function () {
+        playNote(ctx, notes[Math.floor(Math.random() * notes.length)], 0.25, 0.15, "triangle", 0);
+      };
       step();
       soundTimers.push(setInterval(step, 250));
     } else if (mode === "chime") {
       const seq = [659.25, 783.99, 987.77, 1318.51];
       let i = 0;
-      const step = () => { playNote(ctx, seq[i++ % seq.length], 0.9, 0.18, "sine", 0); };
+      const step = function () {
+        playNote(ctx, seq[i++ % seq.length], 0.9, 0.18, "sine", 0);
+      };
       step();
       soundTimers.push(setInterval(step, 600));
     } else if (mode === "harp") {
       const chord = [261.63, 329.63, 392.0, 493.88, 587.33, 659.25];
-      const step = () => { chord.forEach((f, idx) => playNote(ctx, f, 0.8, 0.14, "triangle", idx * 0.11)); };
+      const step = function () {
+        chord.forEach(function (f, idx) {
+          playNote(ctx, f, 0.8, 0.14, "triangle", idx * 0.11);
+        });
+      };
       step();
       soundTimers.push(setInterval(step, 1500));
     } else if (mode === "starlight") {
       const notes = [587.33, 783.99, 880.0, 1174.66, 1567.98];
-      const step = () => { playNote(ctx, notes[Math.floor(Math.random() * notes.length)], 0.65, 0.16, "sine", 0); };
+      const step = function () {
+        playNote(ctx, notes[Math.floor(Math.random() * notes.length)], 0.65, 0.16, "sine", 0);
+      };
       step();
       soundTimers.push(setInterval(step, 420));
     } else if (mode === "rain") {
@@ -156,7 +906,7 @@
       src.start();
       activeNodes.push(src, filter, gain);
     } else if (mode === "ambient") {
-      const step = () => {
+      const step = function () {
         playNote(ctx, 220.0, 2.2, 0.14, "sine", 0);
         playNote(ctx, 277.18, 2.2, 0.12, "sine", 0.2);
         playNote(ctx, 329.63, 2.2, 0.12, "sine", 0.4);
@@ -173,7 +923,111 @@
     });
   }
 
-  // 4. Навигация между Доской, ПИН-экраном и Дневником
+  // 4. Окно разрешения на доступ к фото и видео на устройстве
+  const permModal = document.getElementById("mediaPermissionModal");
+  const allowPermBtn = document.getElementById("allowMediaPermissionBtn");
+  const denyPermBtn = document.getElementById("denyMediaPermissionBtn");
+
+  function openPermissionModal(fileInputEl) {
+    pendingFileInput = fileInputEl;
+    permModal.classList.add("open");
+    permModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closePermissionModal() {
+    permModal.classList.remove("open");
+    permModal.setAttribute("aria-hidden", "true");
+    pendingFileInput = null;
+  }
+
+  allowPermBtn.addEventListener("click", function () {
+    localStorage.setItem(MEDIA_PERM_KEY, "granted");
+    const targetInput = pendingFileInput;
+    closePermissionModal();
+    if (targetInput) targetInput.click();
+  });
+
+  denyPermBtn.addEventListener("click", closePermissionModal);
+  permModal.addEventListener("click", function (e) {
+    if (e.target === permModal) closePermissionModal();
+  });
+
+  function setupMediaPicker(fileInputEl, labelEl, textEl) {
+    labelEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (localStorage.getItem(MEDIA_PERM_KEY) === "granted") {
+        fileInputEl.click();
+      } else {
+        openPermissionModal(fileInputEl);
+      }
+    });
+
+    fileInputEl.addEventListener("change", function () {
+      const file = fileInputEl.files && fileInputEl.files[0];
+      textEl.textContent = file ? file.name : t("pickMedia");
+    });
+  }
+
+  function readGalleryMedia(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) {
+        reject(new Error(t("pickMedia")));
+        return;
+      }
+
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxSide = 800;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const tempCanvas = document.createElement("canvas");
+            tempCanvas.width = width;
+            tempCanvas.height = height;
+            const tCtx = tempCanvas.getContext("2d");
+            tCtx.drawImage(img, 0, 0, width, height);
+            resolve({ type: "image", content: tempCanvas.toDataURL("image/jpeg", 0.85) });
+          };
+          img.onerror = function () {
+            resolve({ type: "image", content: ev.target.result });
+          };
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      if (file.type.startsWith("video/")) {
+        if (file.size > 8 * 1024 * 1024) {
+          reject(new Error("<= 8 MB"));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          resolve({ type: "video", content: ev.target.result });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      reject(new Error(t("pickMedia")));
+    });
+  }
+
+  // 5. Навигация между Доской, ПИН-экраном и Дневником
   const boardView = document.getElementById("boardView");
   const pinGateView = document.getElementById("pinGateView");
   const diaryView = document.getElementById("diaryView");
@@ -194,6 +1048,7 @@
     diaryView.classList.add("hidden");
     navBoardBtn.classList.add("active");
     navDiaryBtn.classList.remove("active");
+    syncDrawCanvasSize();
   }
 
   function showPinGate() {
@@ -209,17 +1064,17 @@
     pinErrorText.classList.add("hidden");
 
     if (!savedPin) {
-      pinGateTitle.textContent = "Придумай ПИН-код для дневника";
-      pinGateSubtitle.textContent = "Он будет защищать твои записи при каждом входе.";
+      pinGateTitle.textContent = t("pinCreateTitle");
+      pinGateSubtitle.textContent = t("pinCreateSubtitle");
       pinConfirmInput.classList.remove("hidden");
       pinConfirmInput.required = true;
-      pinSubmitBtn.textContent = "Создать ПИН и войти";
+      pinSubmitBtn.textContent = t("pinCreateBtn");
     } else {
-      pinGateTitle.textContent = "Вход в личный дневник";
-      pinGateSubtitle.textContent = "Введи ПИН-код, чтобы открыть свои записи.";
+      pinGateTitle.textContent = t("pinLoginTitle");
+      pinGateSubtitle.textContent = t("pinLoginSubtitle");
       pinConfirmInput.classList.add("hidden");
       pinConfirmInput.required = false;
-      pinSubmitBtn.textContent = "Открыть дневник";
+      pinSubmitBtn.textContent = t("pinOpenBtn");
     }
   }
 
@@ -253,12 +1108,12 @@
     if (!savedPin) {
       const confirmVal = pinConfirmInput.value.trim();
       if (entered.length < 4) {
-        pinErrorText.textContent = "ПИН-код должен быть не короче 4 символов.";
+        pinErrorText.textContent = t("pinShortErr");
         pinErrorText.classList.remove("hidden");
         return;
       }
       if (entered !== confirmVal) {
-        pinErrorText.textContent = "ПИН-коды не совпадают.";
+        pinErrorText.textContent = t("pinMismatchErr");
         pinErrorText.classList.remove("hidden");
         return;
       }
@@ -269,7 +1124,7 @@
     }
 
     if (entered !== savedPin) {
-      pinErrorText.textContent = "Неверный ПИН-код. Попробуй ещё раз.";
+      pinErrorText.textContent = t("pinWrongErr");
       pinErrorText.classList.remove("hidden");
       return;
     }
@@ -278,14 +1133,18 @@
     openDiarySection();
   });
 
-  // 5. Смена ПИН-кода и блок Планов
+  // 6. Смена ПИН-кода и блок Планов
   const togglePlanBtn = document.getElementById("togglePlanBtn");
   const planBox = document.getElementById("planBox");
-  togglePlanBtn.addEventListener("click", () => planBox.classList.toggle("open"));
+  togglePlanBtn.addEventListener("click", function () {
+    planBox.classList.toggle("open");
+  });
 
   const openChangePinBtn = document.getElementById("openChangePinBtn");
   const changePinBox = document.getElementById("changePinBox");
-  openChangePinBtn.addEventListener("click", () => changePinBox.classList.toggle("open"));
+  openChangePinBtn.addEventListener("click", function () {
+    changePinBox.classList.toggle("open");
+  });
 
   document.getElementById("changePinForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -295,13 +1154,13 @@
     const currentPin = localStorage.getItem(PIN_KEY);
 
     if (oldVal !== currentPin) {
-      msg.textContent = "Текущий ПИН-код введён неверно.";
+      msg.textContent = t("oldPinWrong");
       msg.style.color = "#e53935";
       msg.classList.remove("hidden");
       return;
     }
     if (newVal.length < 4) {
-      msg.textContent = "Новый ПИН-код должен быть не короче 4 символов.";
+      msg.textContent = t("newPinShort");
       msg.style.color = "#e53935";
       msg.classList.remove("hidden");
       return;
@@ -309,26 +1168,32 @@
     localStorage.setItem(PIN_KEY, newVal);
     document.getElementById("oldPinInput").value = "";
     document.getElementById("newPinInput").value = "";
-    msg.textContent = "ПИН-код успешно обновлён!";
+    msg.textContent = t("pinUpdated");
     msg.style.color = "#2e7d32";
     msg.classList.remove("hidden");
   });
 
   function loadPlans() {
-    try { return JSON.parse(localStorage.getItem(PLANS_KEY) || "[]"); } catch { return []; }
+    try {
+      return JSON.parse(localStorage.getItem(PLANS_KEY) || "[]");
+    } catch (err) {
+      return [];
+    }
   }
+
   function savePlans(list) {
     localStorage.setItem(PLANS_KEY, JSON.stringify(list));
   }
 
   function renderPlans() {
     const planList = document.getElementById("planList");
+    if (!planList) return;
     const plans = loadPlans();
     planList.innerHTML = "";
     if (!plans.length) {
       const empty = document.createElement("li");
       empty.className = "subtitle";
-      empty.textContent = "Пока планов нет — добавь первый выше.";
+      empty.textContent = t("noPlans");
       planList.appendChild(empty);
       return;
     }
@@ -372,7 +1237,7 @@
     renderPlans();
   });
 
-  // 6. Холст (мышь + тач для телефона/планшета)
+  // 7. Холст элементов (мышь + тач для телефона/планшета)
   function renderItemsIntoCanvas(targetCanvas, itemList, options) {
     const isEditable = Boolean(options && options.editable);
     const onChange = options && options.onChange;
@@ -395,8 +1260,14 @@
       if (item.type === "image") {
         const img = document.createElement("img");
         img.src = item.content;
-        img.alt = "Картинка";
+        img.alt = "";
         el.appendChild(img);
+      } else if (item.type === "video") {
+        const vid = document.createElement("video");
+        vid.src = item.content;
+        vid.controls = true;
+        vid.playsInline = true;
+        el.appendChild(vid);
       } else {
         const txt = document.createElement("div");
         txt.textContent = item.content || "";
@@ -446,7 +1317,9 @@
         tools.append(rotBtn, zoomBtn, delBtn);
         el.appendChild(tools);
 
-        let offsetX = 0, offsetY = 0, dragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+        let dragging = false;
 
         function startDrag(cx, cy) {
           dragging = true;
@@ -458,8 +1331,8 @@
         function moveDrag(cx, cy) {
           if (!dragging) return;
           const cRect = targetCanvas.getBoundingClientRect();
-          let x = Math.max(0, Math.min(cx - cRect.left - offsetX, targetCanvas.clientWidth - el.offsetWidth));
-          let y = Math.max(0, Math.min(cy - cRect.top - offsetY, targetCanvas.clientHeight - el.offsetHeight));
+          const x = Math.max(0, Math.min(cx - cRect.left - offsetX, targetCanvas.clientWidth - el.offsetWidth));
+          const y = Math.max(0, Math.min(cy - cRect.top - offsetY, targetCanvas.clientHeight - el.offsetHeight));
           el.style.left = x + "px";
           el.style.top = y + "px";
           item.x = Math.round(x);
@@ -473,15 +1346,25 @@
           }
         }
 
-        el.addEventListener("mousedown", (e) => { if (!e.target.closest(".tool-btn")) startDrag(e.clientX, e.clientY); });
-        document.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+        el.addEventListener("mousedown", function (e) {
+          if (!e.target.closest(".tool-btn") && e.target.tagName !== "VIDEO") {
+            startDrag(e.clientX, e.clientY);
+          }
+        });
+        document.addEventListener("mousemove", function (e) {
+          moveDrag(e.clientX, e.clientY);
+        });
         document.addEventListener("mouseup", endDrag);
 
-        el.addEventListener("touchstart", (e) => {
-          if (!e.target.closest(".tool-btn") && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        el.addEventListener("touchstart", function (e) {
+          if (!e.target.closest(".tool-btn") && e.target.tagName !== "VIDEO" && e.touches[0]) {
+            startDrag(e.touches[0].clientX, e.touches[0].clientY);
+          }
         }, { passive: true });
-        document.addEventListener("touchmove", (e) => {
-          if (dragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        document.addEventListener("touchmove", function (e) {
+          if (dragging && e.touches[0]) {
+            moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+          }
         }, { passive: true });
         document.addEventListener("touchend", endDrag);
       }
@@ -490,10 +1373,136 @@
     });
   }
 
-  // 7. Записи дневника и модальное окно моментов
-  function loadEntries() {
-    try { return JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]"); } catch { return []; }
+  // 8. Рисование прямо на холсте
+  const boardContainer = document.getElementById("canvas");
+  const drawCanvas = document.getElementById("drawCanvas");
+  const itemsLayer = document.getElementById("itemsLayer");
+  const toggleDrawBtn = document.getElementById("toggleDrawBtn");
+  const brushColorInput = document.getElementById("brushColorInput");
+  const brushSizeSelect = document.getElementById("brushSizeSelect");
+  const clearDrawingBtn = document.getElementById("clearDrawingBtn");
+
+  const drawCtx = drawCanvas.getContext("2d");
+  let isStroking = false;
+  let hasDrawnStroke = false;
+
+  function saveDrawingData() {
+    if (!hasDrawnStroke) {
+      localStorage.removeItem(DRAWING_KEY);
+      return;
+    }
+    try {
+      localStorage.setItem(DRAWING_KEY, drawCanvas.toDataURL("image/png"));
+    } catch (err) {}
   }
+
+  function syncDrawCanvasSize() {
+    const w = Math.max(1, boardContainer.clientWidth);
+    const h = Math.max(1, boardContainer.clientHeight);
+    if (drawCanvas.width === w && drawCanvas.height === h) return;
+
+    const prevDataUrl = hasDrawnStroke ? drawCanvas.toDataURL("image/png") : localStorage.getItem(DRAWING_KEY);
+    drawCanvas.width = w;
+    drawCanvas.height = h;
+    drawCtx.lineCap = "round";
+    drawCtx.lineJoin = "round";
+
+    if (prevDataUrl) {
+      const img = new Image();
+      img.onload = function () {
+        drawCtx.drawImage(img, 0, 0, w, h);
+        hasDrawnStroke = true;
+      };
+      img.src = prevDataUrl;
+    }
+  }
+
+  function setDrawingMode(enabled) {
+    drawingEnabled = enabled;
+    isStroking = false;
+    boardContainer.classList.toggle("drawing-active", enabled);
+    toggleDrawBtn.classList.toggle("active-tool", enabled);
+    toggleDrawBtn.textContent = enabled ? t("drawOn") : t("drawOff");
+    syncDrawCanvasSize();
+  }
+
+  toggleDrawBtn.addEventListener("click", function () {
+    setDrawingMode(!drawingEnabled);
+  });
+
+  clearDrawingBtn.addEventListener("click", function () {
+    drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    hasDrawnStroke = false;
+    localStorage.removeItem(DRAWING_KEY);
+  });
+
+  function getCanvasPoint(clientX, clientY) {
+    const rect = drawCanvas.getBoundingClientRect();
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function startStroke(clientX, clientY) {
+    if (!drawingEnabled) return;
+    isStroking = true;
+    hasDrawnStroke = true;
+    const pt = getCanvasPoint(clientX, clientY);
+    drawCtx.strokeStyle = brushColorInput.value || "#ec6f99";
+    drawCtx.lineWidth = Number(brushSizeSelect.value) || 6;
+    drawCtx.beginPath();
+    drawCtx.moveTo(pt.x, pt.y);
+    drawCtx.lineTo(pt.x + 0.1, pt.y + 0.1);
+    drawCtx.stroke();
+  }
+
+  function moveStroke(clientX, clientY) {
+    if (!drawingEnabled || !isStroking) return;
+    const pt = getCanvasPoint(clientX, clientY);
+    drawCtx.lineTo(pt.x, pt.y);
+    drawCtx.stroke();
+  }
+
+  function endStroke() {
+    if (!isStroking) return;
+    isStroking = false;
+    drawCtx.closePath();
+    saveDrawingData();
+  }
+
+  drawCanvas.addEventListener("mousedown", function (e) {
+    startStroke(e.clientX, e.clientY);
+  });
+  document.addEventListener("mousemove", function (e) {
+    moveStroke(e.clientX, e.clientY);
+  });
+  document.addEventListener("mouseup", endStroke);
+
+  drawCanvas.addEventListener("touchstart", function (e) {
+    if (!drawingEnabled || !e.touches[0]) return;
+    e.preventDefault();
+    startStroke(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+
+  document.addEventListener("touchmove", function (e) {
+    if (!drawingEnabled || !isStroking || !e.touches[0]) return;
+    e.preventDefault();
+    moveStroke(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+
+  document.addEventListener("touchend", endStroke);
+  window.addEventListener("resize", syncDrawCanvasSize);
+
+  // 9. Записи дневника и модальное окно моментов
+  function loadEntries() {
+    try {
+      return JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+    } catch (err) {
+      return [];
+    }
+  }
+
   function saveEntries(list) {
     localStorage.setItem(ENTRIES_KEY, JSON.stringify(list));
   }
@@ -526,9 +1535,23 @@
     isModalEditing = false;
     modalWindow.classList.remove("editing");
 
-    document.getElementById("modalMomentTitle").textContent = entry.title;
+    document.getElementById("modalMomentTitle").textContent = entry.title || t("momentTitle");
     document.getElementById("modalMomentMeta").textContent = entry.created_at;
-    document.getElementById("modalMomentText").textContent = entry.content || "";
+
+    const textEl = document.getElementById("modalMomentText");
+    textEl.innerHTML = "";
+    const p = document.createElement("div");
+    p.textContent = entry.content || "";
+    textEl.appendChild(p);
+
+    if (entry.drawing_data) {
+      const sketchImg = document.createElement("img");
+      sketchImg.src = entry.drawing_data;
+      sketchImg.alt = "";
+      sketchImg.className = "moment-sketch-preview";
+      textEl.appendChild(sketchImg);
+    }
+
     document.getElementById("modalContentTextarea").value = entry.content || "";
 
     refreshModalCanvas();
@@ -561,7 +1584,7 @@
       x: 24 + ((activeModalItems.length * 30) % 240),
       y: 24 + ((activeModalItems.length * 24) % 180),
       rot: 0,
-      scale: 1,
+      scale: 1
     });
     refreshModalCanvas();
   }
@@ -572,16 +1595,30 @@
     inp.value = "";
   });
 
-  document.getElementById("modalAddImgBtn").addEventListener("click", function () {
-    const inp = document.getElementById("modalImgInput");
-    addItemToModal("image", inp.value);
-    inp.value = "";
+  const modalFileInput = document.getElementById("modalMediaFileInput");
+  const modalFileLabel = document.getElementById("modalMediaFileLabel");
+  const modalFileName = document.getElementById("modalMediaFileName");
+  setupMediaPicker(modalFileInput, modalFileLabel, modalFileName);
+
+  document.getElementById("modalAddMediaBtn").addEventListener("click", async function () {
+    const file = modalFileInput.files && modalFileInput.files[0];
+    if (!file) return;
+    try {
+      const media = await readGalleryMedia(file);
+      addItemToModal(media.type, media.content);
+      modalFileInput.value = "";
+      modalFileName.textContent = t("pickMedia");
+    } catch (err) {
+      alert(err.message);
+    }
   });
 
   document.getElementById("modalSaveForm").addEventListener("submit", function (e) {
     e.preventDefault();
     const entries = loadEntries();
-    const idx = entries.findIndex((item) => item.id === activeEntryId);
+    const idx = entries.findIndex(function (item) {
+      return item.id === activeEntryId;
+    });
     if (idx !== -1) {
       entries[idx].content = document.getElementById("modalContentTextarea").value.trim();
       entries[idx].board_items = activeModalItems;
@@ -592,17 +1629,23 @@
   });
 
   document.getElementById("modalCloseBtn").addEventListener("click", closeMomentModal);
-  momentModal.addEventListener("click", (e) => { if (e.target === momentModal) closeMomentModal(); });
+  momentModal.addEventListener("click", function (e) {
+    if (e.target === momentModal) closeMomentModal();
+  });
 
   function renderEntries() {
     const container = document.getElementById("entriesList");
+    if (!container) return;
     const entries = loadEntries();
     container.innerHTML = "";
 
     if (!entries.length) {
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML = "<p class='subtitle'>В дневнике пока пусто. Напиши первую запись или отправь момент с доски настроения.</p>";
+      const p = document.createElement("p");
+      p.className = "subtitle";
+      p.textContent = t("noEntries");
+      card.appendChild(p);
       container.appendChild(card);
       return;
     }
@@ -625,21 +1668,26 @@
       const actions = document.createElement("div");
       actions.className = "header-actions";
 
-      if (Array.isArray(entry.board_items) && entry.board_items.length > 0) {
+      const hasMomentVisuals = (Array.isArray(entry.board_items) && entry.board_items.length > 0) || Boolean(entry.drawing_data);
+      if (hasMomentVisuals) {
         const viewBtn = document.createElement("button");
         viewBtn.type = "button";
         viewBtn.className = "secondary-btn";
-        viewBtn.textContent = "🖼️ Открыть момент";
-        viewBtn.addEventListener("click", () => openMomentModal(entry));
+        viewBtn.textContent = t("openMomentBtn");
+        viewBtn.addEventListener("click", function () {
+          openMomentModal(entry);
+        });
         actions.appendChild(viewBtn);
       }
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "secondary-btn";
-      delBtn.textContent = "Удалить";
+      delBtn.textContent = t("deleteBtn");
       delBtn.addEventListener("click", function () {
-        const updated = loadEntries().filter((it) => it.id !== entry.id);
+        const updated = loadEntries().filter(function (it) {
+          return it.id !== entry.id;
+        });
         saveEntries(updated);
         renderEntries();
       });
@@ -665,7 +1713,7 @@
     const contentInp = document.getElementById("entryContentInput");
 
     const now = new Date();
-    const formattedDate = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const formattedDate = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
     const entries = loadEntries();
     entries.unshift({
@@ -674,6 +1722,7 @@
       title: titleInp.value.trim(),
       content: contentInp.value.trim(),
       board_items: [],
+      drawing_data: null
     });
     saveEntries(entries);
     titleInp.value = "";
@@ -681,22 +1730,26 @@
     renderEntries();
   });
 
-  // 8. Живая доска настроения
-  const canvas = document.getElementById("canvas");
+  // 10. Живая доска настроения
   let items = [];
-  try { items = JSON.parse(localStorage.getItem(BOARD_KEY) || "[]"); } catch { items = []; }
+  try {
+    items = JSON.parse(localStorage.getItem(BOARD_KEY) || "[]");
+  } catch (err) {
+    items = [];
+  }
 
   function saveItems() {
     localStorage.setItem(BOARD_KEY, JSON.stringify(items));
   }
 
   function renderBoard() {
-    renderItemsIntoCanvas(canvas, items, { editable: true, onChange: saveItems });
+    renderItemsIntoCanvas(itemsLayer, items, { editable: true, onChange: saveItems });
   }
 
   function addItem(type, content) {
     const clean = (content || "").trim();
     if (!clean) return;
+    setDrawingMode(false);
     items.push({
       id: Date.now() + Math.random(),
       type: type,
@@ -704,7 +1757,7 @@
       x: 28 + ((items.length * 32) % 260),
       y: 28 + ((items.length * 26) % 200),
       rot: 0,
-      scale: 1,
+      scale: 1
     });
     saveItems();
     renderBoard();
@@ -716,45 +1769,80 @@
     inp.value = "";
   });
 
-  document.getElementById("addImgBtn").addEventListener("click", function () {
-    const inp = document.getElementById("imgUrlInput");
-    addItem("image", inp.value);
-    inp.value = "";
+  const boardFileInput = document.getElementById("mediaFileInput");
+  const boardFileLabel = document.getElementById("mediaFileLabel");
+  const boardFileName = document.getElementById("mediaFileName");
+  setupMediaPicker(boardFileInput, boardFileLabel, boardFileName);
+
+  document.getElementById("addMediaBtn").addEventListener("click", async function () {
+    const file = boardFileInput.files && boardFileInput.files[0];
+    if (!file) return;
+    try {
+      const media = await readGalleryMedia(file);
+      addItem(media.type, media.content);
+      boardFileInput.value = "";
+      boardFileName.textContent = t("pickMedia");
+    } catch (err) {
+      alert(err.message);
+    }
   });
 
   document.getElementById("clearBoardBtn").addEventListener("click", function () {
     items = [];
     saveItems();
     renderBoard();
+    drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    hasDrawnStroke = false;
+    localStorage.removeItem(DRAWING_KEY);
+    setDrawingMode(false);
   });
 
   document.getElementById("sendToDiaryBtn").addEventListener("click", function () {
-    const notes = items.filter((it) => it.type === "note").map((it) => "«" + it.content + "»");
-    const imgs = items.filter((it) => it.type === "image").length;
+    const notes = items.filter(function (it) {
+      return it.type === "note";
+    }).map(function (it) {
+      return "«" + it.content + "»";
+    });
+    const imgs = items.filter(function (it) {
+      return it.type === "image";
+    }).length;
+    const vids = items.filter(function (it) {
+      return it.type === "video";
+    }).length;
+    const drawingSnapshot = hasDrawnStroke ? drawCanvas.toDataURL("image/png") : null;
 
     const parts = [];
-    if (notes.length) parts.push("Мысли и цитаты: " + notes.join(", "));
-    if (imgs > 0) parts.push("Картинок на холсте: " + imgs);
-    if (!parts.length) parts.push("Момент с доски настроения.");
+    if (notes.length) parts.push(t("notesPrefix") + notes.join(", "));
+    if (imgs > 0) parts.push(t("photosCount") + imgs);
+    if (vids > 0) parts.push(t("videosCount") + vids);
+    if (drawingSnapshot) parts.push(t("hasSketch"));
+    if (!parts.length) parts.push(t("momentTitle"));
 
     const now = new Date();
-    const formattedDate = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const formattedDate = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
     const entries = loadEntries();
     entries.unshift({
       id: Date.now(),
       created_at: formattedDate,
-      title: "Момент с доски настроения",
+      title: t("momentTitle"),
       content: parts.join("\n"),
       board_items: JSON.parse(JSON.stringify(items)),
+      drawing_data: drawingSnapshot
     });
     saveEntries(entries);
 
     items = [];
     saveItems();
     renderBoard();
+    drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    hasDrawnStroke = false;
+    localStorage.removeItem(DRAWING_KEY);
+    setDrawingMode(false);
     showPinGate();
   });
 
+  applyLanguage(currentLang);
+  syncDrawCanvasSize();
   renderBoard();
 })();
